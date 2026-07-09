@@ -30,10 +30,19 @@ class GoshuinsController < ApplicationController
   def create
     @goshuin = Goshuin.new(goshuin_params)
     if @goshuin.save
+      random_stamp = Stamp.all.sample
+      user_stamp = current_user.user_stamps.find_by(stamp: random_stamp) 
+      if user_stamp
+        user_stamp.quantity += 1
+        user_stamp.save!
+      else
+        new_stamp = UserStamp.new(user: current_user, stamp: random_stamp, quantity: 1)
+        new_stamp.save!
+      end
       redirect_to goshuins_path, notice: "御朱印を登録しました"
     else
       flash.now[:alert] = "御朱印の登録に失敗しました"
-      render :edit, status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 
